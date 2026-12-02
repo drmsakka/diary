@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>مذكراتي</title>
+<meta name="theme-color" content="#2f4f6f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="top">
+  <div class="row">
+    <button class="nav" id="prevDay" aria-label="اليوم السابق"><svg><use href="#i-right"/></svg></button>
+    <button id="dateBlock" aria-label="التقويم">
+      <span id="dateG"></span>
+      <span id="dateH"></span>
+    </button>
+    <button class="nav" id="nextDay" aria-label="اليوم التالي"><svg><use href="#i-left"/></svg></button>
+    <span class="spacer"></span>
+    <button class="ico" id="btnSearch" aria-label="بحث"><svg><use href="#i-search"/></svg></button>
+    <button class="ico" id="btnCal" aria-label="التقويم"><svg><use href="#i-cal"/></svg></button>
+    <button class="ico" id="btnSettings" aria-label="الإعدادات"><svg><use href="#i-sliders"/></svg></button>
+  </div>
+  <button id="todayChip" hidden>العودة إلى اليوم</button>
+</header>
+
+<main>
+  <div class="titleRow">
+    <input id="dayTitle" placeholder="عنوان اليوم" autocomplete="off">
+    <button class="ico sm" id="btnAutoTitle" aria-label="اقتراح عنوان"><svg><use href="#i-spark"/></svg></button>
+  </div>
+
+  <div id="toolbar" role="toolbar">
+    <button data-fmt="h2" class="txt">عنوان</button>
+    <button data-fmt="bold" class="txt"><b>B</b></button>
+    <button data-fmt="underline" class="txt"><u>U</u></button>
+    <button data-color="c-blue" class="dot" style="--d:var(--blue)" aria-label="أزرق"></button>
+    <button data-color="c-red" class="dot" style="--d:var(--red)" aria-label="أحمر"></button>
+    <button data-color="c-green" class="dot" style="--d:var(--green)" aria-label="أخضر"></button>
+    <button data-color="c-black" class="dot" style="--d:var(--ink)" aria-label="أسود"></button>
+    <button data-fmt="list" aria-label="قائمة"><svg><use href="#i-list"/></svg></button>
+    <button id="btnCamera" aria-label="الكاميرا"><svg><use href="#i-camera"/></svg></button>
+    <button id="btnGallery" aria-label="صورة من المعرض"><svg><use href="#i-image"/></svg></button>
+  </div>
+
+  <article id="editor" contenteditable="true" spellcheck="true" data-ph="اضغط الميكروفون وتحدّث عن يومك، أو اكتب هنا مباشرة…"></article>
+</main>
+
+<nav id="bottom">
+  <button class="side" id="btnWrite"><svg><use href="#i-pen"/></svg><span>كتابة</span></button>
+  <button id="btnMic" aria-label="تسجيل"><svg><use href="#i-mic"/></svg></button>
+  <button class="side" id="btnCommand"><svg><use href="#i-spark"/></svg><span>أمر</span></button>
+</nav>
+
+<input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileGallery" accept="image/*" multiple hidden>
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+
+<!-- لوحة الإدخال (صوت / كتابة / أمر) -->
+<div id="sheetBack" hidden></div>
+<section id="sheet" hidden>
+  <div class="sheetHead">
+    <strong id="sheetTitle"></strong>
+    <button class="ico" data-close aria-label="إغلاق"><svg><use href="#i-x"/></svg></button>
+  </div>
+
+  <div id="pDict" class="pane">
+    <div class="langs" id="langs">
+      <button data-lang="ar">عربي</button>
+      <button data-lang="en">EN</button>
+      <button data-lang="de">DE</button>
+      <span id="recStatus"></span>
+    </div>
+    <textarea id="raw" rows="7" placeholder="تحدّث… سيظهر كلامك هنا"></textarea>
+    <div class="actions">
+      <button class="secondary" id="btnPause"><svg><use href="#i-pause"/></svg><span>إيقاف مؤقت</span></button>
+      <button class="primary" id="btnRewrite"><svg><use href="#i-check"/></svg><span>صياغة</span></button>
+    </div>
+    <button class="link" id="btnAsIs">إضافة النص كما هو دون صياغة</button>
+  </div>
+
+  <div id="pReview" class="pane" hidden>
+    <div id="loading" hidden><span class="spin"></span> جارٍ الصياغة…</div>
+    <div id="reviewBody">
+      <div class="hint">النص المصاغ — اضغط عليه لتعديله يدوياً</div>
+      <div id="fmt" contenteditable="true"></div>
+      <details id="origBox"><summary>النص الأصلي</summary><div id="origText"></div></details>
+    </div>
+    <div id="reviewErr" hidden></div>
+    <div class="actions">
+      <button class="secondary" id="btnAgain"><svg><use href="#i-redo"/></svg><span>إعادة صياغة</span></button>
+      <button class="primary" id="btnAccept"><svg><use href="#i-check"/></svg><span>قبول وحفظ</span></button>
+    </div>
+    <div class="actions small">
+      <button class="link" id="btnMore">متابعة الكلام</button>
+      <button class="link" id="btnAsIs2">حفظ الأصلي كما هو</button>
+    </div>
+  </div>
+
+  <div id="pCmd" class="pane" hidden>
+    <textarea id="cmdText" rows="3" placeholder="مثال: اجعل أول سطر عنواناً باللون الأزرق — أو: احذف آخر جملة"></textarea>
+    <div class="actions">
+      <button class="secondary" id="btnCmdMic"><svg><use href="#i-mic"/></svg><span>قُل الأمر</span></button>
+      <button class="primary" id="btnCmdRun"><svg><use href="#i-check"/></svg><span>تنفيذ</span></button>
+    </div>
+    <div id="cmdBusy" hidden><span class="spin"></span> جارٍ التنفيذ…</div>
+  </div>
+</section>
+
+<!-- التقويم -->
+<section id="calView" class="panel" hidden>
+  <div class="panelHead">
+    <button class="ico" data-close aria-label="رجوع"><svg><use href="#i-right"/></svg></button>
+    <strong>التقويم</strong><span class="spacer"></span>
+  </div>
+  <div class="calNav">
+    <button class="ico" id="calPrev" aria-label="الشهر السابق"><svg><use href="#i-right"/></svg></button>
+    <div><div id="calMonth"></div><div id="calHijri"></div></div>
+    <button class="ico" id="calNext" aria-label="الشهر التالي"><svg><use href="#i-left"/></svg></button>
+  </div>
+  <div id="calGrid"></div>
+  <div id="calCount"></div>
+</section>
+
+<!-- البحث -->
+<section id="searchView" class="panel" hidden>
+  <div class="panelHead">
+    <button class="ico" data-close aria-label="رجوع"><svg><use href="#i-right"/></svg></button>
+    <input id="searchInput" type="search" placeholder="ابحث في كل المذكرات…" autocomplete="off">
+  </div>
+  <div id="searchResults"></div>
+</section>
+
+<!-- الإعدادات -->
+<section id="setView" class="panel" hidden>
+  <div class="panelHead">
+    <button class="ico" data-close aria-label="رجوع"><svg><use href="#i-right"/></svg></button>
+    <strong>الإعدادات</strong><span class="spacer"></span>
+  </div>
+  <div class="setBody">
+    <label>مفتاح Claude API
+      <div class="inline">
+        <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off" dir="ltr">
+        <button class="secondary sm" id="btnShowKey">إظهار</button>
+      </div>
+      <small>يُحفظ على هذا الجهاز فقط، ولا يُرسل إلا إلى Anthropic مع النص المطلوب صياغته.</small>
+    </label>
+    <button class="secondary" id="btnTestKey">اختبار المفتاح</button>
+
+    <label>النموذج
+      <input id="sModel" dir="ltr" autocomplete="off">
+    </label>
+
+    <label>لهجة التعرّف على الكلام العربي
+      <select id="sAr">
+        <option value="ar-SY">سوريا</option>
+        <option value="ar-LB">لبنان</option>
+        <option value="ar-JO">الأردن</option>
+        <option value="ar-PS">فلسطين</option>
+        <option value="ar-SA">السعودية</option>
+        <option value="ar-EG">مصر</option>
+      </select>
+    </label>
+
+    <label>لغة النص المصاغ
+      <select id="sOut">
+        <option value="fusha">العربية الفصحى السهلة دائماً</option>
+        <option value="same">نفس لغة الكلام (عربي / إنجليزي / ألماني)</option>
+      </select>
+    </label>
+
+    <label>المظهر
+      <select id="sTheme">
+        <option value="auto">حسب الجهاز</option>
+        <option value="light">فاتح</option>
+        <option value="dark">ليلي</option>
+      </select>
+    </label>
+
+    <label>حجم الخط
+      <select id="sSize">
+        <option value="17">عادي</option>
+        <option value="19">كبير</option>
+        <option value="21">أكبر</option>
+      </select>
+    </label>
+
+    <h3>النسخ الاحتياطي</h3>
+    <div class="inline">
+      <button class="secondary" id="btnExport">تصدير ملف</button>
+      <button class="secondary" id="btnImport">استيراد ملف</button>
+    </div>
+    <small id="storageInfo"></small>
+
+    <button class="primary" id="btnInstall" hidden>تثبيت التطبيق على الشاشة الرئيسية</button>
+    <small class="ver">مذكراتي — الإصدار <span id="ver"></span></small>
+  </div>
+</section>
+
+<div id="toast" hidden><span id="toastMsg"></span><button id="toastBtn" hidden></button></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H7l1.8-2.5h6.4L17 7h2.5A1.5 1.5 0 0 1 21 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/><circle cx="12" cy="13" r="3.8"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  </defs>
+</svg>
+
+<script src="app.js"></script>
+</body>
+</html>
