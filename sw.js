@@ -1,5 +1,5 @@
 // العمل دون إنترنت: تخزين ملفات التطبيق. البيانات نفسها في IndexedDB ولا تتأثر بالتحديث.
-const VERSION = 'diary-v1.0.0';
+const VERSION = 'diary-v1.0.1';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './maskable-512.png', './apple-180.png'];
 
