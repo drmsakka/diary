@@ -231,7 +231,7 @@ async function loadDay(id) {
   $('#dayTitle').value = rec.title || '';
   const d = dateOf(id);
   $('#dateG').textContent = fG.format(d);
-  $('#dateH').textContent = fH.format(d);
+  $('#dateH').textContent = fH.format(d).replace(/\s+(?=هـ)/, '\u00A0');
   $('#nextDay').disabled = id >= todayId();
   $('#todayChip').hidden = id === todayId();
   setHdr();

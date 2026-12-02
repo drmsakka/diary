@@ -23,14 +23,16 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent2);outline
 
 /* الرأس */
 #top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 4px;border-bottom:1px solid var(--line)}
-#top .row{display:flex;align-items:center;gap:2px}
+#top .row{display:flex;align-items:center;gap:0}
+#top .nav{width:30px}
+#top .ico{width:36px}
 .nav,.ico{width:38px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--muted)}
 .ico.sm{width:36px;height:36px}
 .nav:active,.ico:active{background:var(--soft)}
 .nav:disabled{opacity:.25}
-#dateBlock{min-width:0;display:flex;flex-direction:column;align-items:center;padding:2px 6px;line-height:1.35}
-#dateG{font-weight:700;font-size:.93rem;white-space:nowrap}
-#dateH{font-size:.78rem;color:var(--muted);white-space:nowrap}
+#dateBlock{flex:0 1 auto;min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:2px 6px;line-height:1.35}
+#dateG{font-weight:700;font-size:min(.93rem,4.3vw);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#dateH{font-size:min(.78rem,3.7vw);color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #todayChip{display:block;margin:2px auto 4px;font-size:.8rem;color:var(--accent);background:var(--soft);padding:3px 12px;border-radius:20px}
 
 /* المحتوى */
@@ -39,11 +41,12 @@ main{max-width:760px;margin:0 auto;padding:10px 14px}
 #dayTitle{border:0;background:transparent;font-size:1.35rem;font-weight:700;padding:6px 2px}
 #dayTitle:focus{outline:none;border-bottom:2px solid var(--accent2);border-radius:0}
 
-#toolbar{position:sticky;top:var(--hdr,58px);z-index:4;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding:6px 0;margin-bottom:6px}
+#toolbar{position:sticky;top:var(--hdr,58px);z-index:4;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;background:var(--bg);padding:6px 0;margin-bottom:6px}
 #toolbar::-webkit-scrollbar{display:none}
-#toolbar button{flex:0 0 auto;min-width:40px;height:40px;border-radius:10px;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
-#toolbar button.txt{padding:0 10px;font-size:.92rem}
-#toolbar .dot::after{content:"";width:20px;height:20px;border-radius:50%;background:var(--d)}
+#toolbar button{min-width:0;height:42px;padding:0;border-radius:10px;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+#toolbar button.txt{padding:0;font-size:min(14px,3.6vw)}
+#toolbar svg{width:min(20px,5.2vw);height:min(20px,5.2vw)}
+#toolbar .dot::after{content:"";width:min(18px,4.8vw);height:min(18px,4.8vw);border-radius:50%;background:var(--d)}
 #toolbar button:active{background:var(--soft)}
 
 #editor{min-height:55vh;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px 24px;line-height:1.95;outline:none;word-wrap:break-word}
