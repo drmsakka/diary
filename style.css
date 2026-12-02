@@ -155,3 +155,7 @@ figure .figDel svg{width:18px;height:18px}
 #btnMic.rec{background:var(--red)}
 body.typing #bottom{display:none}
 body.typing{padding-bottom:20px}
+
+html,body,.panel{overflow-x:hidden}
+.setBody label>*{min-width:0;max-width:100%}
+select{text-overflow:ellipsis}

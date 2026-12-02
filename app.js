@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -873,7 +873,10 @@ $('#btnInstall').addEventListener('click', async () => { if (!installEvt) return
 window.addEventListener('appinstalled', () => { $('#btnInstall').hidden = true; });
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    reg.update();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });
+  }).catch(() => {});
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloaded || !navigator.serviceWorker.controller) return;
