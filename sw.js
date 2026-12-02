@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
   // الشبكة أولاً حتى يصل كل تحديث فوراً، والنسخة المخزنة عند انقطاع الإنترنت
   const key = req.mode === 'navigate' ? './index.html' : req;
   e.respondWith(
-    fetch(req, { cache: 'no-cache' })
+    fetch(req.mode === 'navigate' ? req.url : req, { cache: 'no-cache' })
       .then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(key, copy)); }
         return res;
